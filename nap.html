@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>In-Phong Quản lý shop</title>
+<meta name="description" content="Xem số shop TikTok gọn trong 1 trang: doanh thu, lãi, đơn hoàn, video. Bản miễn phí của In-Phong.">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-title" content="In-Phong Shop">
+<meta property="og:title" content="In-Phong Quản lý shop">
+<meta property="og:description" content="Xem số shop TikTok gọn trong 1 trang. Bản miễn phí.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#f6f7fb}
+  #cho{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#5b6475}
+  #cho img{width:52px;height:52px;border-radius:50%}
+  #cho i{width:22px;height:22px;border:3px solid #d6dcea;border-top-color:#1e6bff;border-radius:50%;animation:q .8s linear infinite}
+  @keyframes q{to{transform:rotate(1turn)}}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;opacity:0;transition:opacity .25s}
+  iframe.hien{opacity:1}
+</style>
+</head>
+<body>
+<div id="cho"><img src="/favicon.svg" alt=""><i></i><span>Đang mở In-Phong Quản lý shop…</span></div>
+<noscript>Trang cần bật JavaScript.</noscript>
+<script>
+  // Nhúng app Apps Script: quanly.inphong.com/nap = trang nạp file, không tham số = trang xem số
+  var EXEC = 'https://script.google.com/macros/s/AKfycbwC0cLLOKD1DOJv5OQHF7Il4Z7nTDDYUn4mXEP6ffwUV4o2UGifcCLcBPxWnXfdtgVMug/exec';
+  var nap = /^\/nap(\.html)?\/?$/.test(location.pathname) || new URLSearchParams(location.search).get('p') === 'nap';
+  // link gọn: quanly.inphong.com/nap (app gửi ?p=nap thì đổi lại cho gọn)
+  if (location.hostname === 'quanly.inphong.com' && nap && location.search) history.replaceState(null, '', '/nap');
+  var f = document.createElement('iframe');
+  f.title = 'In-Phong Quản lý shop';
+  f.allow = 'clipboard-write';
+  f.src = EXEC + '?nhung=' + (location.hostname === 'quanly.inphong.com' ? '1' : 'thu') + (nap ? '&p=nap' : '');
+  // khung Google tải xong trước, nội dung app hiện sau vài giây → giữ chữ chờ thêm chút cho đỡ trắng trang
+  f.onload = function () { setTimeout(function () { f.className = 'hien'; }, 1800); };
+  document.body.appendChild(f);
+</script>
+</body>
+</html>
