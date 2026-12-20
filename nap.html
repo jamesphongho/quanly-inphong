@@ -25,18 +25,33 @@
 <div id="cho"><img src="/favicon.svg" alt=""><i></i><span>Đang mở In-Phong Quản lý shop…</span></div>
 <noscript>Trang cần bật JavaScript.</noscript>
 <script>
-  // Nhúng app Apps Script: quanly.inphong.com/nap = trang nạp file, không tham số = trang xem số
+  // Nhúng app Apps Script: quanly.inphong.com = trang xem số, quanly.inphong.com/nap = trang nạp file
   var EXEC = 'https://script.google.com/macros/s/AKfycbwC0cLLOKD1DOJv5OQHF7Il4Z7nTDDYUn4mXEP6ffwUV4o2UGifcCLcBPxWnXfdtgVMug/exec';
-  var nap = /^\/nap(\.html)?\/?$/.test(location.pathname) || new URLSearchParams(location.search).get('p') === 'nap';
-  // link gọn: quanly.inphong.com/nap (app gửi ?p=nap thì đổi lại cho gọn)
-  if (location.hostname === 'quanly.inphong.com' && nap && location.search) history.replaceState(null, '', '/nap');
+  var THAT = location.hostname === 'quanly.inphong.com';
+  var laNap = function () { return /^\/nap(\.html)?\/?$/.test(location.pathname) || new URLSearchParams(location.search).get('p') === 'nap'; };
+  if (THAT && laNap() && location.search) history.replaceState(null, '', '/nap');
   var f = document.createElement('iframe');
   f.title = 'In-Phong Quản lý shop';
   f.allow = 'clipboard-write';
-  f.src = EXEC + '?nhung=' + (location.hostname === 'quanly.inphong.com' ? '1' : 'thu') + (nap ? '&p=nap' : '');
-  // khung Google tải xong trước, nội dung app hiện sau vài giây → giữ chữ chờ thêm chút cho đỡ trắng trang
+  // credentialless: khung KHÔNG mang cookie Google của khách → trình duyệt đăng nhập nhiều tài khoản Google vẫn mở được
+  // (không có thì Google đẩy sang /u/N/ và báo "Rất tiếc, không thể mở tệp"). Bộ nhớ của khung sống tới khi tải lại trang ngoài
+  // → đổi trang xem số ↔ nạp file làm TRONG khung (app gửi postMessage ipMo), không tải lại trang ngoài để giữ đăng nhập.
+  f.credentialless = true; f.setAttribute('credentialless', '');
+  var nguon = function (nap) { return EXEC + '?nhung=' + (THAT ? '1' : 'thu') + (nap ? '&p=nap' : ''); };
   f.onload = function () { setTimeout(function () { f.className = 'hien'; }, 1800); };
+  f.src = nguon(laNap());
   document.body.appendChild(f);
+  var moi = function (nap, ghi) {
+    f.className = ''; f.src = nguon(nap);
+    if (ghi) history.pushState(null, '', nap ? (THAT ? '/nap' : '?p=nap') : '/');
+  };
+  window.addEventListener('message', function (e) {
+    if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+    var d = e.data; if (!d || typeof d.ipMo !== 'string') return;
+    if (d.ipMo !== '' && d.ipMo !== '?p=nap') return;
+    moi(d.ipMo === '?p=nap', true);
+  });
+  window.addEventListener('popstate', function () { moi(laNap(), false); });
 </script>
 </body>
 </html>
